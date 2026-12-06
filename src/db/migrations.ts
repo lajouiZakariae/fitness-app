@@ -78,6 +78,19 @@ export async function migrateDatabase(db: SQLiteDatabase) {
   }
 
   if (version < 4) {
+    const MUSCLES = [
+      "Chest",
+      "Back",
+      "Shoulders",
+      "Biceps",
+      "Triceps",
+      "Forearms",
+      "Abs",
+      "Quads",
+      "Hamstrings",
+      "Glutes",
+      "Calves",
+    ] as const;
     await db.execAsync(`
       INSERT OR IGNORE INTO exercises(name, muscle) VALUES
         ('Lying Leg Curl', 'Hamstrings'),
