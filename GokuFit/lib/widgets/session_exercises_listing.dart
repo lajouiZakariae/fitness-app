@@ -27,11 +27,14 @@ class SessionExercisesListing extends StatelessWidget {
       itemCount: exercises.length,
       itemBuilder: (context, index) {
         final exercise = exercises[index];
-        return SessionExerciseListingItem(
-          exercise: exercise,
-          onOpen: () => onOpen(exercise),
-          onReplace: () => onReplace(exercise),
-          onRemove: () => onRemove(exercise),
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: SessionExerciseListingItem(
+            exercise: exercise,
+            onOpen: () => onOpen(exercise),
+            onReplace: () => onReplace(exercise),
+            onRemove: () => onRemove(exercise),
+          ),
         );
       },
     );
