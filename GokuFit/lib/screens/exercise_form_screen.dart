@@ -73,7 +73,9 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_isEditing ? 'Edit exercise' : 'Add exercise')),
+      appBar: AppBar(
+        title: Text(_isEditing ? 'Edit exercise' : 'Add exercise'),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -95,10 +97,10 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
                 initialValue: _muscle,
                 decoration: const InputDecoration(labelText: 'Target muscle'),
                 items: muscleGroups
-                    .map((muscle) => DropdownMenuItem(
-                          value: muscle,
-                          child: Text(muscle),
-                        ))
+                    .map(
+                      (muscle) =>
+                          DropdownMenuItem(value: muscle, child: Text(muscle)),
+                    )
                     .toList(),
                 onChanged: (value) {
                   if (value != null) setState(() => _muscle = value);

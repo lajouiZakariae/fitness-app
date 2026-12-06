@@ -1,10 +1,11 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../data/app_database.dart';
 import '../data/repositories/exercise_repository.dart';
 import '../models/exercise.dart';
-import '../models/muscle_groups.dart';
 import '../widgets/exercises_listing.dart';
 import 'exercise_form_screen.dart';
 
@@ -18,8 +19,8 @@ class ExercisesScreen extends StatefulWidget {
 class _ExercisesScreenState extends State<ExercisesScreen> {
   late final ExerciseRepository _repository;
   late Future<List<Exercise>> _exercises;
-  String? _selectedMuscle;
   String _search = '';
+  Timer? _searchDebounce;
 
   @override
   void initState() {
@@ -28,20 +29,33 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
     _exercises = _loadExercises();
   }
 
-  Future<List<Exercise>> _loadExercises() => _repository.getAllExercises(
-        search: _search,
-        targetMuscle: _selectedMuscle,
-      );
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    super.dispose();
+  }
+
+  Future<List<Exercise>> _loadExercises() =>
+      _repository.getAllExercises(search: _search);
 
   void _refresh() {
-    setState(() => _exercises = _loadExercises());
+    setState(() {
+      _exercises = _loadExercises();
+    });
+  }
+
+  void _onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 500), () {
+      if (!mounted) return;
+      _search = value;
+      _refresh();
+    });
   }
 
   Future<void> _openForm([Exercise? exercise]) async {
     final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => ExerciseFormScreen(exercise: exercise),
-      ),
+      MaterialPageRoute(builder: (_) => ExerciseFormScreen(exercise: exercise)),
     );
     if (saved == true && mounted) _refresh();
   }
@@ -68,17 +82,17 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
 
     try {
       await _repository.deleteExercise(exercise.id);
-      if (mounted) {
-        _refresh();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Exercise deleted.')),
-        );
-      }
+      if (!mounted) return;
+      _refresh();
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Exercise deleted.')));
     } on DatabaseException {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('This exercise is used in a workout and cannot be deleted.'),
+          content: Text(
+            'This exercise is used in a workout and cannot be deleted.',
+          ),
         ),
       );
     }
@@ -86,74 +100,50 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('GokuFit · Exercises')),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: Column(
-              children: [
-                TextField(
-                  decoration: const InputDecoration(
-                    labelText: 'Search exercises',
-                    prefixIcon: Icon(Icons.search),
-                  ),
-                  onChanged: (value) {
-                    _search = value;
-                    _refresh();
-                  },
-                ),
-                DropdownButtonFormField<String?>(
-                  initialValue: _selectedMuscle,
-                  decoration: const InputDecoration(labelText: 'Target muscle'),
-                  items: [
-                    const DropdownMenuItem<String?>(
-                      value: null,
-                      child: Text('All muscles'),
-                    ),
-                    ...muscleGroups.map(
-                      (muscle) => DropdownMenuItem<String?>(
-                        value: muscle,
-                        child: Text(muscle),
-                      ),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    _selectedMuscle = value;
-                    _refresh();
-                  },
-                ),
-              ],
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: TextField(
+            decoration: const InputDecoration(
+              labelText: 'Search exercises',
+              prefixIcon: Icon(Icons.search),
             ),
+            onChanged: _onSearchChanged,
           ),
-          Expanded(
-            child: FutureBuilder<List<Exercise>>(
-              future: _exercises,
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return Center(
-                    child: Text('Could not load exercises: ${snapshot.error}'),
-                  );
-                }
-                if (!snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                return ExercisesListing(
-                  exercises: snapshot.data!,
-                  onEdit: _openForm,
-                  onDelete: _deleteExercise,
+        ),
+        Expanded(
+          child: FutureBuilder<List<Exercise>>(
+            future: _exercises,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return Center(
+                  child: Text('Could not load exercises: ${snapshot.error}'),
                 );
-              },
+              }
+              if (!snapshot.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              return ExercisesListing(
+                exercises: snapshot.data!,
+                onEdit: _openForm,
+                onDelete: _deleteExercise,
+              );
+            },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () => _openForm(),
+              icon: const Icon(Icons.add),
+              label: const Text('Add exercise'),
             ),
           ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _openForm(),
-        tooltip: 'Add exercise',
-        child: const Icon(Icons.add),
-      ),
+        ),
+      ],
     );
   }
 }

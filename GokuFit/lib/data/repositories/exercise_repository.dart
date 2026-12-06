@@ -36,7 +36,10 @@ class ExerciseRepository {
     return rows.map(Exercise.fromMap).toList(growable: false);
   }
 
-  Future<int> createExercise({required String name, required String muscle}) async {
+  Future<int> createExercise({
+    required String name,
+    required String muscle,
+  }) async {
     final db = await _database;
     return db.insert('exercises', {'name': name.trim(), 'muscle': muscle});
   }

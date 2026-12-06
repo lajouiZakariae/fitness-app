@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/exercises_screen.dart';
+import 'router.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,10 +12,10 @@ class GokuFitApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'GokuFit',
       theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.orange)),
-      home: const ExercisesScreen(),
+      routerConfig: appRouter,
     );
   }
 }
