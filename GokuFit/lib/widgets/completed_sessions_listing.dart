@@ -19,6 +19,7 @@ class CompletedSessionsListing extends StatelessWidget {
       return const Center(child: Text('No completed sessions yet.'));
     }
     return ListView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       itemCount: sessions.length,
       itemBuilder: (context, index) {
         final session = sessions[index];

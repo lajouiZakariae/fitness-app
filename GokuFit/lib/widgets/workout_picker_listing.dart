@@ -21,6 +21,7 @@ class WorkoutPickerListing extends StatelessWidget {
       return const Center(child: Text('No workouts match your search.'));
     }
     return ListView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       itemCount: workouts.length,
       itemBuilder: (context, index) {
         final workout = workouts[index];
