@@ -6,7 +6,6 @@ import '../data/repositories/workout_repository.dart';
 import '../models/session.dart';
 import '../models/workout.dart';
 import '../state/session_controller.dart';
-import '../widgets/active_session_card.dart';
 import '../widgets/workout_picker_item.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -87,9 +86,17 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(height: 12),
             FilledButton.icon(
-              onPressed: () => context.go('/choose-workout'),
-              icon: const Icon(Icons.play_arrow),
-              label: const Text('Start a workout'),
+              onPressed: _loading
+                  ? null
+                  : _activeSession != null
+                  ? () => context.go('/sessions/${_activeSession!.id}')
+                  : () => context.go('/library'),
+              icon: Icon(
+                _activeSession != null ? Icons.play_arrow : Icons.add,
+              ),
+              label: Text(
+                _activeSession != null ? 'Resume workout' : 'Create workout',
+              ),
             ),
             if (_loading) ...[
               const SizedBox(height: 24),
@@ -99,17 +106,6 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 16),
               Text(_error!),
               TextButton(onPressed: _load, child: const Text('Retry')),
-            ],
-            if (!_loading && _activeSession != null) ...[
-              const SizedBox(height: 24),
-              Text(
-                'Workout in progress',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              ActiveSessionCard(
-                session: _activeSession!,
-                onResume: () => context.go('/sessions/${_activeSession!.id}'),
-              ),
             ],
             if (!_loading && _recentWorkouts.isNotEmpty) ...[
               const SizedBox(height: 24),
