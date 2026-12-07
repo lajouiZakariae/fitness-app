@@ -164,12 +164,43 @@ class _WorkoutFormScreenState extends State<WorkoutFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(_isEditing ? 'Edit workout' : 'New workout')),
+      bottomNavigationBar: !_loading && _loadError == null
+          ? SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: _saving ? null : () => context.pop(),
+                        child: const Text('Cancel'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: _saving ? null : _save,
+                        child: Text(
+                          _saving
+                              ? 'Saving…'
+                              : _isEditing
+                              ? 'Save changes'
+                              : 'Create workout',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : null,
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _loadError != null
           ? Center(child: Text(_loadError!))
           : ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               children: [
                 TextField(
                   controller: _nameController,
@@ -210,21 +241,6 @@ class _WorkoutFormScreenState extends State<WorkoutFormScreen> {
                     ),
                   ),
                 ],
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: _saving ? null : _save,
-                  child: Text(
-                    _saving
-                        ? 'Saving…'
-                        : _isEditing
-                        ? 'Save changes'
-                        : 'Create workout',
-                  ),
-                ),
-                TextButton(
-                  onPressed: _saving ? null : () => context.pop(),
-                  child: const Text('Cancel'),
-                ),
               ],
             ),
     );
