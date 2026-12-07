@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_theme.dart';
 import 'router.dart';
 
 void main() {
@@ -14,7 +15,7 @@ class GokuFitApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'GokuFit',
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.orange)),
+      theme: AppTheme.dark,
       routerConfig: appRouter,
     );
   }
